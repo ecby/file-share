@@ -1,0 +1,19 @@
+listen_addr: ":8080"
+storage_dir: "./data"
+database_driver: "sqlite" # sqlite, postgres, or mysql
+database_url: "./data/file-share.sqlite3"
+# PostgreSQL example:
+# database_driver: "postgres"
+# database_url: "postgres://user:pass@host:5432/file_share?sslmode=disable"
+# MySQL examples:
+# database_driver: "mysql"
+# database_url: "user:pass@tcp(localhost:3306)/file_share?charset=utf8mb4"
+# database_url: "mysql://user:pass@localhost:3306/file_share?charset=utf8mb4"
+max_upload_mb: 100
+tokens:
+  - "your-shared-token-1"
+cleanup:
+  retention_days: 7
+  hour: 3
+  minute: 0
+base_url: ""

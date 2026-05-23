@@ -1,0 +1,63 @@
+import { useEffect, useState } from "react";
+
+import { AuthExpiredError, verifyToken } from "@/lib/api";
+import { clearToken, readToken, saveToken } from "@/lib/auth";
+import { applyThemeMode, readThemeMode, saveThemeMode, ThemeMode } from "@/lib/theme";
+import { HomePage } from "@/pages/HomePage";
+import { LoginPage } from "@/pages/LoginPage";
+
+export default function App() {
+  const [token, setToken] = useState(() => readToken());
+  const [checkingToken, setCheckingToken] = useState(Boolean(token));
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => readThemeMode());
+
+  useEffect(() => {
+    applyThemeMode(themeMode);
+
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const applySystemTheme = () => applyThemeMode(themeMode);
+    systemTheme.addEventListener("change", applySystemTheme);
+    return () => systemTheme.removeEventListener("change", applySystemTheme);
+  }, [themeMode]);
+
+  useEffect(() => {
+    if (!token) {
+      setCheckingToken(false);
+      return;
+    }
+
+    verifyToken(token)
+      .catch((error: unknown) => {
+        if (error instanceof AuthExpiredError) {
+          clearToken();
+          setToken("");
+        }
+      })
+      .finally(() => setCheckingToken(false));
+  }, [token]);
+
+  function acceptToken(nextToken: string) {
+    saveToken(nextToken);
+    setToken(nextToken);
+  }
+
+  function signOut() {
+    clearToken();
+    setToken("");
+  }
+
+  function changeThemeMode(nextMode: ThemeMode) {
+    saveThemeMode(nextMode);
+    setThemeMode(nextMode);
+  }
+
+  if (checkingToken) {
+    return <div className="mx-auto flex min-h-screen max-w-6xl items-center px-5 text-sm text-muted-foreground">正在校验登录状态...</div>;
+  }
+
+  if (!token) {
+    return <LoginPage themeMode={themeMode} onThemeModeChange={changeThemeMode} onLogin={acceptToken} />;
+  }
+
+  return <HomePage themeMode={themeMode} onThemeModeChange={changeThemeMode} onSignOut={signOut} />;
+}

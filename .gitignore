@@ -1,0 +1,26 @@
+# Local configuration and secrets
+config.yaml
+config.*.local.yaml
+.env
+.env.*
+
+# Runtime data
+data/
+
+# Go build and test output
+.gocache/
+build/
+file-share
+*.test
+coverage.out
+
+# Frontend dependencies and build output
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+web/vite.config.js
+web/vite.config.d.ts
+
+# Local editor and inspection artifacts
+.DS_Store
+.codex-*.png
