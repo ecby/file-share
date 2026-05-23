@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 
 import { AuthExpiredError, verifyToken } from "@/lib/api";
 import { clearToken, readToken, saveToken } from "@/lib/auth";
@@ -52,7 +53,14 @@ export default function App() {
   }
 
   if (checkingToken) {
-    return <div className="mx-auto flex min-h-screen max-w-6xl items-center px-5 text-sm text-muted-foreground">正在校验登录状态...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <LoaderCircle className="h-4 w-4 animate-spin" />
+          <span>加载中...</span>
+        </div>
+      </div>
+    );
   }
 
   if (!token) {

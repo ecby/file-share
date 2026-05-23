@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useRef, useState } from "react";
-import { Copy, QrCode, Trash2 } from "lucide-react";
+import { Copy, Download, QrCode, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { QrDialog } from "@/components/QrDialog";
@@ -62,6 +62,10 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
     toast.success("下载链接已复制");
   }
 
+  function downloadFile(file: FileItem) {
+    window.location.href = file.url;
+  }
+
   function copyURLFromRow(file: FileItem) {
     clearRowClickTimer();
     rowClickTimer.current = window.setTimeout(() => {
@@ -112,7 +116,7 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
                 <TableHead className="w-28">大小</TableHead>
                 <TableHead className="w-32">上传时间</TableHead>
                 <TableHead className="w-44">过期时间</TableHead>
-                <TableHead className="w-36 text-right">操作</TableHead>
+                <TableHead className="w-44 text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -134,6 +138,9 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
                   <TableCell>{formatDateTime(file.expires_at)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1" onClick={stopRowAction} onDoubleClick={stopRowAction}>
+                      <Button variant="ghost" size="icon" title="下载" onClick={() => downloadFile(file)}>
+                        <Download className="h-4 w-4" />
+                      </Button>
                       <Button variant="ghost" size="icon" title="复制链接" onClick={() => copyURL(file)}>
                         <Copy className="h-4 w-4" />
                       </Button>
