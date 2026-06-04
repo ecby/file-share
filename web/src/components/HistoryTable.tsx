@@ -28,6 +28,7 @@ interface HistoryTableProps {
 export function HistoryTable({ version, onChanged }: HistoryTableProps) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadedOnce, setLoadedOnce] = useState(false);
   const [qrFile, setQrFile] = useState<FileItem | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const rowClickTimer = useRef<number | null>(null);
@@ -50,6 +51,7 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
       .catch(() => toast.error("历史列表加载失败"))
       .finally(() => {
         if (active) {
+          setLoadedOnce(true);
           setLoading(false);
         }
       });
@@ -186,7 +188,7 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
                 </TableRow>
               ))}
 
-              {!loading && files.length === 0 ? (
+              {loadedOnce && files.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                     还没有文件，上传一个试试
@@ -194,13 +196,30 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
                 </TableRow>
               ) : null}
 
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                    正在加载...
-                  </TableCell>
-                </TableRow>
-              ) : null}
+              {loading && !loadedOnce
+                ? Array.from({ length: 4 }, (_, index) => (
+                    <TableRow key={index}>
+                      <TableCell>
+                        <div className="space-y-2">
+                          <div className="h-4 w-48 animate-pulse rounded bg-muted" />
+                          <div className="h-3 w-72 animate-pulse rounded bg-muted" />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 w-14 animate-pulse rounded bg-muted" />
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+                      </TableCell>
+                      <TableCell>
+                        <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+                      </TableCell>
+                      <TableCell>
+                        <div className="ml-auto h-8 w-36 animate-pulse rounded bg-muted" />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                : null}
             </TableBody>
           </Table>
         </div>
