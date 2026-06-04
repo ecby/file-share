@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useRef, useState } from "react";
-import { Copy, Download, QrCode, Trash2 } from "lucide-react";
+import { Copy, Download, QrCode, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { QrDialog } from "@/components/QrDialog";
@@ -29,6 +29,7 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [qrFile, setQrFile] = useState<FileItem | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const rowClickTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [version, refreshVersion]);
 
   async function copyURL(file: FileItem) {
     await navigator.clipboard.writeText(file.url);
@@ -64,6 +65,10 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
 
   function downloadFile(file: FileItem) {
     window.location.href = file.url;
+  }
+
+  function refreshFiles() {
+    setRefreshVersion((currentVersion) => currentVersion + 1);
   }
 
   function copyURLFromRow(file: FileItem) {
@@ -103,9 +108,15 @@ export function HistoryTable({ version, onChanged }: HistoryTableProps) {
   return (
     <Card>
       <CardContent className="pt-5">
-        <div className="mb-4 flex flex-col gap-1">
-          <CardTitle>历史文件</CardTitle>
-          <CardDescription>全局列表最多显示最近 200 个未过期文件。</CardDescription>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <CardTitle>历史文件</CardTitle>
+            <CardDescription>全局列表最多显示最近 200 个未过期文件。</CardDescription>
+          </div>
+          <Button variant="secondary" size="sm" onClick={refreshFiles} disabled={loading}>
+            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            刷新
+          </Button>
         </div>
 
         <div className="overflow-x-auto rounded-md border bg-card">
