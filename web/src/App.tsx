@@ -5,11 +5,13 @@ import { AuthExpiredError, verifyToken } from "@/lib/api";
 import { clearToken, readToken, saveToken } from "@/lib/auth";
 import { applyThemeMode, readThemeMode, saveThemeMode, ThemeMode } from "@/lib/theme";
 import { HomePage } from "@/pages/HomePage";
+import { ImageCompressPage } from "@/pages/ImageCompressPage";
 import { LoginPage } from "@/pages/LoginPage";
 
 export default function App() {
+  const isImageCompressPage = window.location.pathname === "/image-compress";
   const [token, setToken] = useState(() => readToken());
-  const [checkingToken, setCheckingToken] = useState(Boolean(token));
+  const [checkingToken, setCheckingToken] = useState(!isImageCompressPage && Boolean(token));
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => readThemeMode());
 
   useEffect(() => {
@@ -22,6 +24,10 @@ export default function App() {
   }, [themeMode]);
 
   useEffect(() => {
+    if (isImageCompressPage) {
+      return;
+    }
+
     if (!token) {
       setCheckingToken(false);
       return;
@@ -35,7 +41,7 @@ export default function App() {
         }
       })
       .finally(() => setCheckingToken(false));
-  }, [token]);
+  }, [isImageCompressPage, token]);
 
   function acceptToken(nextToken: string) {
     saveToken(nextToken);
@@ -50,6 +56,10 @@ export default function App() {
   function changeThemeMode(nextMode: ThemeMode) {
     saveThemeMode(nextMode);
     setThemeMode(nextMode);
+  }
+
+  if (isImageCompressPage) {
+    return <ImageCompressPage themeMode={themeMode} onThemeModeChange={changeThemeMode} />;
   }
 
   if (checkingToken) {
